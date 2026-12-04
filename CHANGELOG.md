@@ -1,0 +1,20 @@
+# NgcFinances changelog
+
+## 1.0.0 — First release (2026-12-04)
+- New NgcFarm module (Modules → Finances, `/ngcfin`) with its own window, settings and
+  SavedVariables (`NgcFinancesDB`); works without NgcFarm too.
+- Account-wide balance: characters keyed by GUID (name, realm, faction, class, last balance, last
+  update); account gold = sum of last known balances; stale balances shown as "as of", never live.
+- Income and expenses from real balance changes only; categories Loot gold, Vendor sales, Purchases,
+  Repairs, Auction House, Mail, Trade, Own transfer, Other; unrecognised changes are Other.
+- Own transfers between characters: in transit / settled / returned, matched by sender, recipient,
+  realm, amount and subject; no time limit; manual mark, link and resolve without balance changes.
+- Tabs Overview (tiles, Balance / Income & expenses chart, categories, top characters, daily average,
+  goal), Characters (sort, exclude from totals, open History), History (filters, paging, transfer
+  details), Settings (tracking, defaults, retention with daily totals, excluded characters, goal,
+  imported data).
+- Savings goal with a forecast from the average daily external net (at least 7 full days).
+- Migration of the Mailer 0.8–0.9 Finances: versioned, idempotent, no guessing of first-name-only keys
+  (assigned in Settings), old table removed after a full import.
+- `NgcFinancesAPI` for other modules: Available, Open, Describe, FindCharacter, AccountGold.
+- Icon: the NgcFarm logo with a small pile of gold coins.
