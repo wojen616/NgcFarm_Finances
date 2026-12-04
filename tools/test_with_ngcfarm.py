@@ -56,6 +56,14 @@ test('NgcFinances: page in the NgcFarm window', function()
     assert(page.logo and page.panel, 'page built with the logo in its header')
     local UI = fns_ns.UI
     for _, tab in ipairs(UI.TAB_ORDER) do UI.SelectTab(page.panel, tab) end
+    -- NgcFarm 3.4: the session window icon "Finances — Open account finances" opens the window (/ngcfin).
+    local sc = ns.Modules.Shortcut and ns.Modules.Shortcut('finances')
+    if sc then
+        assert(sc.label == 'Finances' and sc.action == 'Open account finances' and sc.state == 'ready', 'shortcut')
+        assert(ns.Modules.OpenShortcut('finances') == true and UI.frame and UI.frame:IsShown(), 'opens the finances window')
+    end
+    local toc = assert(io.open(NGCF_ROOT .. '/NgcFinances.toc', 'rb')):read('*a')
+    assert(toc:find('## X-NgcFarm-Module: finances', 1, true) and toc:find('## X-NgcFarm-Action: Open account finances', 1, true), 'TOC fields')
     assert(#errors == 0, table.concat(errors, ' | '))
 end)
 '''

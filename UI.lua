@@ -435,6 +435,9 @@ if type(API) == 'table' and type(API.RegisterModule) == 'function' then
         end,
         OnShow = function(page) if page.panel then UI.Paint(page.panel, true) end end,
         OnHide = function(page) UI.CloseMenu(); if page.panel then UI.Leave(page.panel) end end,
+        -- NgcFarm 3.4: the icon in the session window opens the finances window (/ngcfin).
+        shortcut = {label = 'Finances', action = 'Open account finances',
+            Open = function() local FA = _G.NgcFinancesAPI; return FA and FA.Open and FA.Open() or false end},
     })
 end
 

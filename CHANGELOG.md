@@ -1,5 +1,10 @@
 # NgcFinances changelog
 
+## 1.1.0 — Session window shortcut (2026-12-04)
+- Shortcut for NgcFarm 3.4's session window ("Finances — Open account finances"): opens the
+  finances window (`/ngcfin`), nothing else. TOC fields `X-NgcFarm-Module: finances`,
+  `X-NgcFarm-Name`, `X-NgcFarm-Action` (older NgcFarm versions ignore them).
+
 ## 1.0.0 — First release (2026-12-04)
 - New NgcFarm module (Modules → Finances, `/ngcfin`) with its own window, settings and
   SavedVariables (`NgcFinancesDB`); works without NgcFarm too.
