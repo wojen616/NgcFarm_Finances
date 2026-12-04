@@ -443,7 +443,8 @@ end
 
 SLASH_NGCFINANCES1 = '/ngcfin'
 SLASH_NGCFINANCES2 = '/ngcfinances'
-SlashCmdList = SlashCmdList or {}
+-- Only a new key: never assign the global SlashCmdList itself (that write taints the variable and
+-- Blizzard's macro code reads it for non-secure commands such as /tm -> blocked SetRaidTarget).
 SlashCmdList.NGCFINANCES = function(msg)
     msg = C.trim(msg):lower()
     if msg == 'diag' then

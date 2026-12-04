@@ -1,5 +1,11 @@
 # NgcFinances changelog
 
+## 1.1.1 — Taint fix (2026-12-04)
+- `UI.lua` no longer assigns the global `SlashCmdList` (`SlashCmdList = SlashCmdList or {}`), only
+  adds the `NGCFINANCES` key. The global write tainted Blizzard's macro handling of non-secure slash
+  commands (e.g. `/tm` from RestedXP's Active Targets buttons): "has been blocked from an action
+  only available to the Blizzard UI". Same fix as NgcDestroyer 1.3.0.
+
 ## 1.1.0 — Session window shortcut (2026-12-04)
 - Shortcut for NgcFarm 3.4's session window ("Finances — Open account finances"): opens the
   finances window (`/ngcfin`), nothing else. TOC fields `X-NgcFarm-Module: finances`,

@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: NgcFinances
 ## Notes: NgcFarm module: gold of your whole account - balances of all characters, income and expenses by category, own transfers (gold in transit), history, savings goal.
-## Version: 1.1.0
+## Version: 1.1.1
 ## OptionalDeps: NgcFarm
 ## SavedVariables: NgcFinancesDB
 ## IconTexture: Interface\AddOns\NgcFinances\Media\finances
