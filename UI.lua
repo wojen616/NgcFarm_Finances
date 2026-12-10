@@ -83,19 +83,38 @@ function UI.setEnabled(b, on)
     try(b, 'SetAlpha', on and 1 or .45)
 end
 
--- Tooltip: lines = strings or {left, right} pairs or {text, r, g, b}.
+-- Tooltip: lines = strings or {left, right = x} pairs or {text, r, g, b} (1.2: the positional
+-- colour is used; before, those notes showed white). A line with more = true is a detail: shown
+-- while Shift is held, otherwise one grey "Shift: details" line; Shift redraws the open tooltip.
+UI.SHIFT_HINT = 'Shift: details'
+local lastTip
 function UI.tip(owner, title, lines)
     if not GameTooltip then return end
     GameTooltip:SetOwner(owner, 'ANCHOR_RIGHT')
     GameTooltip:SetText(title or '')
+    local shift = type(IsShiftKeyDown) == 'function' and IsShiftKeyDown() and true or false
+    local hidden = false
     for _, l in ipairs(lines or {}) do
         if type(l) == 'table' then
-            if l.right ~= nil and GameTooltip.AddDoubleLine then
-                GameTooltip:AddDoubleLine(l[1], l.right, l.r or 1, l.g or 1, l.b or 1, 1, 1, 1)
-            else GameTooltip:AddLine(l[1], l.r or 1, l.g or 1, l.b or 1, true) end
+            local r, g, b = l.r or l[2] or 1, l.g or l[3] or 1, l.b or l[4] or 1
+            if l.more and not shift then hidden = true
+            elseif l.right ~= nil and GameTooltip.AddDoubleLine then
+                GameTooltip:AddDoubleLine(l[1], l.right, r, g, b, 1, 1, 1)
+            else GameTooltip:AddLine(l[1], r, g, b, true) end
         else GameTooltip:AddLine(l, 1, 1, 1, true) end
     end
+    if hidden then GameTooltip:AddLine(UI.SHIFT_HINT, .6, .6, .62) end
+    lastTip = hidden and {owner, title, lines} or nil
     GameTooltip:Show()
+end
+do
+    local f = CreateFrame('Frame')
+    pcall(f.RegisterEvent, f, 'MODIFIER_STATE_CHANGED')
+    f:SetScript('OnEvent', function(_, _, key)
+        if type(key) == 'string' and not key:find('SHIFT') then return end
+        local t = lastTip
+        if t and GameTooltip and type(GameTooltip.IsOwned) == 'function' and GameTooltip:IsOwned(t[1]) then UI.tip(t[1], t[2], t[3]) end
+    end)
 end
 function UI.hideTip() if GameTooltip then GameTooltip:Hide() end end
 -- Hover tooltip; fn(self) returns title, lines (evaluated when shown).

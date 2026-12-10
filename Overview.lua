@@ -346,12 +346,12 @@ function O.BucketTip(r, i, mode)
     lines[#lines + 1] = {'Income', right = UI.Colored(GREEN_HEX, money(b.inc or 0, true))}
     lines[#lines + 1] = {'Expenses', right = UI.Colored(RED_HEX, money(b.exp or 0, true))}
     lines[#lines + 1] = {'Net change', right = money((b.inc or 0) + (b.exp or 0), true)}
-    if (b.hist or 0) > 0 then lines[#lines + 1] = {('Includes %s imported from Mailer (income only).'):format(short(b.hist)), .6, .6, .62} end
+    if (b.hist or 0) > 0 then lines[#lines + 1] = {('Includes %s imported from Mailer.'):format(short(b.hist)), .6, .6, .62, more = true} end
     for _, m in ipairs(b.markers or {}) do
-        lines[#lines + 1] = {('Scope change: %s tracked from here (%s). Not income.'):format(m.name, m.balance and short(m.balance) or '?'), 1, .82, .4}
+        lines[#lines + 1] = {('%s tracked from here (%s), not income.'):format(m.name, m.balance and short(m.balance) or '?'), 1, .82, .4}
     end
     if b.partial then lines[#lines + 1] = {r.unit == 'hour' and 'This hour is not over yet.' or 'Includes today, not over yet.', 1, .82, .4} end
-    lines[#lines + 1] = {mode == 'balance' and 'Balance at the end of this time: known balances plus gold in transit.' or 'Own transfers and starting balances are not counted.', .6, .6, .62}
+    lines[#lines + 1] = {mode == 'balance' and 'Balance at the end: known balances plus gold in transit.' or 'Own transfers and starting balances are not counted.', .6, .6, .62, more = true}
     return title, lines
 end
 
@@ -448,8 +448,8 @@ function O.Paint(P, v, w, h)
     try(cc.title, 'SetWidth', math.max(40, lw - 236))
     o.modeBal:SetActive(mode == 'balance'); o.modeIE:SetActive(mode == 'ie')
     place(o.modeIE, 'TOPRIGHT', cc, 'TOPRIGHT', -8, -6); place(o.modeBal, 'TOPRIGHT', cc, 'TOPRIGHT', -142, -6)
-    UI.hover(o.modeBal, function() return 'Balance', {'Account gold at the end of each hour or day: known balances plus gold in transit. A gold mark = a character starts being tracked (scope change, not income).'} end)
-    UI.hover(o.modeIE, function() return 'Income & expenses', {'Money received (green, up) and spent (red, down) per hour or day. No own transfers.'} end)
+    UI.hover(o.modeBal, function() return 'Balance', {'Account gold at the end of each hour or day.', {'A gold mark: a character starts being tracked (not income).', .6, .6, .62}} end)
+    UI.hover(o.modeIE, function() return 'Income & expenses', {'Received (green) and spent (red) per hour or day.', {'Own transfers are not counted.', .6, .6, .62}} end)
     local emptyText
     if #r.scope.ids == 0 and r.income == 0 then emptyText = 'No characters in this scope yet.'
     elseif r.noData then emptyText = 'No data for this period. Collection starts when a character logs in with NgcFinances.' end
@@ -616,7 +616,7 @@ function O.TileTip(P, key)
     local r = R.Overview()
     if key == 'gold' then
         local g = r.gold
-        local lines = {{'The last known balance of each character in the scope, plus gold in transit. Not live for characters not logged in: see the times.', .8, .8, .8}}
+        local lines = {{'Last known balance per character, plus gold in transit.', .8, .8, .8}}
         for i, row in ipairs(g.rows) do
             if i > 12 then lines[#lines + 1] = {('… %d more'):format(#g.rows - 12), .6, .6, .62}; break end
             lines[#lines + 1] = {row.name .. ' |cff8f8f94' .. (row.live and 'live' or C.Ago(row.updated)) .. '|r', right = short(row.balance)}
@@ -629,7 +629,7 @@ function O.TileTip(P, key)
         end
         return 'Account gold (now)', lines
     end
-    local lines = {{('%s – %s, external money only (no own transfers, no starting balances).'):format(C.DayLabel(r.from, true), C.DayLabel(r.to, true)), .8, .8, .8}}
+    local lines = {{('%s – %s, external money only.'):format(C.DayLabel(r.from, true), C.DayLabel(r.to, true)), .8, .8, .8}}
     local map = key == 'inc' and r.cats.inc or key == 'exp' and r.cats.exp or nil
     if map then
         for _, row in ipairs(R.CategoryRows(map)) do lines[#lines + 1] = {row.label, right = money(row.value, true)} end
@@ -637,34 +637,33 @@ function O.TileTip(P, key)
         lines[#lines + 1] = {'Income', right = money(r.income, true)}
         lines[#lines + 1] = {'Expenses', right = money(r.expense, true)}
     end
-    if key ~= 'exp' and r.hist > 0 then lines[#lines + 1] = {('Includes %s imported from the old Mailer Finances (income only, before tracking).'):format(short(r.hist)), .6, .6, .62} end
-    if key == 'net' and r.adjust ~= 0 then lines[#lines + 1] = {('Not tracked changes (not counted): %s'):format(money(r.adjust, true)), .6, .6, .62} end
-    if key == 'net' then lines[#lines + 1] = {'Item values (NgcFarm loot value, AH prices) are never counted here.', .6, .6, .62} end
+    if key ~= 'exp' and r.hist > 0 then lines[#lines + 1] = {('Includes %s imported from the old Mailer Finances.'):format(short(r.hist)), .6, .6, .62, more = true} end
+    if key == 'net' and r.adjust ~= 0 then lines[#lines + 1] = {('Not tracked changes (not counted): %s'):format(money(r.adjust, true)), .6, .6, .62, more = true} end
+    if key == 'net' then lines[#lines + 1] = {'Gold only: item values are never counted.', .6, .6, .62, more = true} end
     return ({inc = 'Income', exp = 'Expenses', net = 'Net change'})[key] .. ' (period)', lines
 end
 function O.AvgTip(P)
     local r = R.Overview()
     local a = r.avg
-    local lines = {'Income plus expenses per full day of the period; own transfers, starting balances and imported entries do not count.'}
+    local lines = {'Income plus expenses per full day of the period.'}
     if a.n > 0 then
-        lines[#lines + 1] = {('Base: %s (%s – %s)'):format(plural(a.n, 'full day'), C.DayLabel(a.from, true), C.DayLabel(a.to, true))}
         lines[#lines + 1] = {'Income', right = money(a.inc, true)}
         lines[#lines + 1] = {'Expenses', right = money(a.exp, true)}
+        lines[#lines + 1] = {('Base: %s (%s – %s)'):format(plural(a.n, 'full day'), C.DayLabel(a.from, true), C.DayLabel(a.to, true)), .6, .6, .62, more = true}
     end
-    lines[#lines + 1] = {'The first, partial day of tracking and today do not count.', .6, .6, .62}
+    lines[#lines + 1] = {'Not counted: today, the first partial day, own transfers, starting balances, imports.', .6, .6, .62, more = true}
     return 'Daily average', lines
 end
 function O.GoalTip(P)
     local r = R.Overview()
     local g = r.goal
     if not g then return nil end
-    local lines = {{'Progress: account gold of the characters in the scope (known balances plus gold in transit).', .8, .8, .8},
-        {'Goal', right = money(g.amount)}, {'Now', right = money(g.current)}, {'Left', right = money(g.left)}}
+    local lines = {{'Goal', right = money(g.amount)}, {'Now', right = money(g.current)}, {'Left', right = money(g.left)}}
     if g.basis then
-        lines[#lines + 1] = {('Forecast base: daily average of %s (%s – %s)%s'):format(plural(g.basis.n, 'full day'),
-            C.DayLabel(g.basis.from), C.DayLabel(g.basis.to), g.basis.avg and (', ' .. money(floor(g.basis.avg + .5), true) .. ' a day') or '')}
+        lines[#lines + 1] = {('Forecast: daily average of %s%s'):format(plural(g.basis.n, 'full day'),
+            g.basis.avg and (', ' .. money(floor(g.basis.avg + .5), true) .. ' a day') or ''), .6, .6, .62, more = true}
     end
-    lines[#lines + 1] = {'Own transfers and starting balances are left out. A forecast, not a promise.', .6, .6, .62}
+    lines[#lines + 1] = {'Account gold in the scope (gold in transit included). A forecast, not a promise.', .6, .6, .62, more = true}
     return 'Savings goal: ' .. g.name, lines
 end
 

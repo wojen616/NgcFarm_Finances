@@ -22,7 +22,7 @@ local _, ns = ...
 --   transfers = {[id] = {id, from, to, toName, fromName, a, sent, sd, subj, state, outTx, inTx, settled}}, nextTransfer,
 --   legacy = {[legacyId] = {...}}, migrations = {...} }
 -- charId = the character's GUID (stable; never the name). Amounts: whole copper.
-local C = {VERSION = '1.1.1', SCHEMA = 1}
+local C = {VERSION = '1.2.0', SCHEMA = 1}
 ns.C = C
 _G.NgcFinances = C
 

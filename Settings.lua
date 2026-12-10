@@ -22,7 +22,7 @@ function S.Build(P, v)
     s.enabled = UI.toggle(c, 0, 0, function(on) C.SetSetting('enabled', on) end)
     s.enabledName = name(c, 'Track gold of this account')
     s.enabledNote = note(c)
-    UI.hover(s.enabled, function() return 'Tracking', {'Off: no change of gold is recorded. When you turn it on again, the difference shows as one "Not tracked" entry (not income).'} end)
+    UI.hover(s.enabled, function() return 'Tracking', {'Off: gold changes are not recorded.', {'Back on: the difference is one "Not tracked" entry (not income).', .6, .6, .62}} end)
 
     s.hDefaults = heading(c, 'DEFAULTS')
     s.dCharsName = name(c, 'Characters')
@@ -171,7 +171,7 @@ function S.Paint(P, v, w, h)
             r.text:SetText(('"%s": %d entries%s'):format(e.l.key, e.l.n or 0, e.l.auto and ' (assigned by its full name)' or ''))
             try(r.text, 'SetWidth', CX - NX - 8 + 80)
             place(r.dd, 'TOPLEFT', r, 'TOPLEFT', CX - NX + 90, 0); r.dd:Refresh()
-            UI.hover(r.dd, function() return 'Assign', {'Old Mailer keys before 0.9 hold only the first name: several characters may share it, so these entries wait for you. Unassigned entries count only with "All characters".'} end)
+            UI.hover(r.dd, function() return 'Assign', {'Old Mailer entries know only a first name: pick the character.', {'Unassigned entries count only with "All characters".', .6, .6, .62}} end)
             r:Show()
             y = y - 26
         elseif r then r:Hide() end

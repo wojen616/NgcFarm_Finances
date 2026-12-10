@@ -1,5 +1,13 @@
 # NgcFinances changelog
 
+## 1.2.0 — Shorter tooltips (2026-12-10)
+- Grey notes are grey again: `UI.tip` now uses the positional colour of `{text, r, g, b}` (they
+  showed white before).
+- Details **under Shift** ("Shift: details"; Shift redraws the open tooltip): chart bars (imports,
+  what Balance means), period tiles (imports, not tracked changes, item values), Daily average
+  (base and what is not counted), Savings goal (forecast base and scope).
+- Shorter: Account gold, Balance / Income & expenses, In totals, Share, Tracking, Assign.
+
 ## 1.1.1 — Taint fix (2026-12-04)
 - `UI.lua` no longer assigns the global `SlashCmdList` (`SlashCmdList = SlashCmdList or {}`), only
   adds the `NGCFINANCES` key. The global write tainted Blizzard's macro handling of non-secure slash
