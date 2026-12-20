@@ -340,13 +340,13 @@ end)
 local function realSV()
     return {modules = {mailer = {finance = {schema = 1, ui = {period = 'today', scope = 'char'}, ahSenders = {['Horde Auction House'] = true},
         chars = {
-            ['Ngc-'] = {since = 1795970952, realm = '', faction = 'Horde', seq = 4, goal = {period = 'week', amount = 1000000},
+            ['Nix-'] = {since = 1795970952, realm = '', faction = 'Horde', seq = 4, goal = {period = 'week', amount = 1000000},
                 tx = {{id = 1, t = 1795971226, d = 20786, h = 17, k = 'ah_sale', src = 'invoice', a = 2293, name = 'Mageweave Cloth', qty = 5},
-                    {id = 2, t = 1795971300, d = 20786, h = 17, k = 'player', src = 'sender', a = 50000, from = 'Ngc Fadheit'},
+                    {id = 2, t = 1795971300, d = 20786, h = 17, k = 'player', src = 'sender', a = 50000, from = 'Nix Farmer'},
                     {id = 3, t = 1795971400, d = 20786, h = 17, k = 'expired', a = 0, name = 'Wool Cloth'},
                     {id = 4, t = 1795971500, d = 20786, h = 17, k = 'unknown', a = 700, cls = 'transfer'}},
                 days = {[20786] = {ah = 2293, tr = 0, ot = 0, un = 50700}, [20500] = {ah = 9999, tr = 0, ot = 0, un = 0}}},
-            ['Chlebek-'] = {since = 1796058327, realm = '', tx = {{id = 1, t = 1796058400, d = 20787, k = 'player', a = 1234, from = 'X'}}, days = {}},
+            ['Crumb-'] = {since = 1796058327, realm = '', tx = {{id = 1, t = 1796058400, d = 20787, k = 'player', a = 1234, from = 'X'}}, days = {}},
             ['Ada-Stone'] = {since = 1796361601, realm = '', id = 'adastone@', name = 'Ada Stone', tx = {{id = 1, t = 1796361700, d = 20791, k = 'ah_sale', a = 400}}, days = {}},
         }}, chars = {}, recipients = {}}}}
 end
@@ -362,14 +362,14 @@ test('migration of the old Mailer finances: once, no guesses, safe to run again'
     assert(NgcFarmDB.modules.mailer.finance == nil and NgcFarmDB.modules.mailer.financeMoved, 'old table removed after a full import')
     assert(db.settings.period == 'today' and db.settings.chars == 'all', 'old period carried over, account-wide scope kept')
     assert(db.migrations.mailer.goalNotCarried, 'AH goal reported, not carried')
-    -- keys: "Ngc-" unassigned (two characters share the first name), "Ada-Stone" assigned by full name
-    assert(db.legacy['legacy:Ngc-'] and not db.legacy['legacy:Ngc-'].assigned)
+    -- keys: "Nix-" unassigned (two characters share the first name), "Ada-Stone" assigned by full name
+    assert(db.legacy['legacy:Nix-'] and not db.legacy['legacy:Nix-'].assigned)
     assert(db.legacy['legacy:Ada-Stone'].assigned == a.guid, 'full-name key goes to that character')
     local transfer = count(ns, function(tx) return tx.k == 'hist' and tx.cat == 'transfer' end)
     assert(transfer == 1, 'your own mark kept')
     assert(count(ns, function(tx) return tx.k == 'hist' and tx.cat == 'ah' end) == 2)
     -- trimmed old day imported as totals
-    assert(db.days['legacy:Ngc-'][20500].hi.ah == 9999)
+    assert(db.days['legacy:Nix-'][20500].hi.ah == 9999)
     -- run again (and again with the old table restored from a backup): no duplicates
     ns = H.session(a)
     NgcFarmDB = realSV()
@@ -377,21 +377,21 @@ test('migration of the old Mailer finances: once, no guesses, safe to run again'
     assert(count(ns, function(tx) return tx.k == 'hist' end) == 5, 'no duplicates after re-runs')
     -- an old Mailer still writing after the import: never imported
     NgcFarmDB = realSV()
-    table.insert(NgcFarmDB.modules.mailer.finance.chars['Ngc-'].tx, {id = 5, t = H.now + 10, d = 20791, k = 'player', a = 99, from = 'Z'})
+    table.insert(NgcFarmDB.modules.mailer.finance.chars['Nix-'].tx, {id = 5, t = H.now + 10, d = 20791, k = 'player', a = 99, from = 'Z'})
     H.wait(60)
     ns = H.session(a)
     assert(count(ns, function(tx) return tx.k == 'hist' end) == 5, 'late old entries not imported')
     -- history is income only: in Overview with All characters
     local r = overview(ns, {period = 'range', from = 20480, to = 20791, realm = 'all'})
     assert(r.income >= 2293 + 50000 + 1234 + 400 + 9999, 'imported income counted: ' .. r.income)
-    -- assign "Ngc-" by hand, then back
+    -- assign "Nix-" by hand, then back
     local b = B()
     ns = H.session(b)
-    assert(ns.Migrate.Assign('legacy:Ngc-', b.guid))
+    assert(ns.Migrate.Assign('legacy:Nix-', b.guid))
     assert(count(ns, function(tx) return tx.k == 'hist' and tx.c == b.guid end) == 3)
     assert(ns.C.DB().days[b.guid][20500].hi.ah == 9999)
-    assert(ns.Migrate.Assign('legacy:Ngc-', nil))
-    assert(count(ns, function(tx) return tx.k == 'hist' and tx.c == 'legacy:Ngc-' end) == 3)
+    assert(ns.Migrate.Assign('legacy:Nix-', nil))
+    assert(count(ns, function(tx) return tx.k == 'hist' and tx.c == 'legacy:Nix-' end) == 3)
 end)
 
 test('COD payment and postage are expenses; tracking off records nothing', function()
