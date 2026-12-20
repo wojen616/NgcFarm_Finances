@@ -1,9 +1,9 @@
-# NgcFinances
+# NgcFarm Finances
 
 An [NgcFarm](../NgcFarm) module (sidebar → **Modules → Finances**, or `/ngcfin`) for the finances of
 your whole account: gold on every character, income and expenses by category, transfers between your
 characters and a savings goal. Its own window, settings and SavedVariables (`NgcFinancesDB`).
-NgcFarm is optional: without it NgcFinances still works through `/ngcfin`.
+NgcFarm is optional: without it NgcFarm Finances still works through `/ngcfin`.
 
 ## Principles
 
@@ -12,13 +12,13 @@ NgcFarm is optional: without it NgcFinances still works through `/ngcfin`.
   modules through `NgcFinancesAPI.Describe`) only describe and attribute a change; they never add
   money. A change nothing describes is **Other / Unknown source**, never guessed as AH income or a
   purchase.
-- **One writer.** Only NgcFinances records gold changes. Mailer (1.0.0) records nothing any more, so a
+- **One writer.** Only NgcFarm Finances records gold changes. Mailer (1.0.0) records nothing any more, so a
   mail take is never counted twice.
 - **Gold, not item value.** Loot value and AH valuation are NgcFarm's estimates; they never enter the
   balance, the charts or income. NgcFarm keeps its session and farm statistics (Coins, Loot, Total,
   gold/h) unchanged.
 - **First login = starting state.** The first balance seen on a character is recorded as its start
-  (a scope change on the chart), not as income. A balance that changed while NgcFinances was not
+  (a scope change on the chart), not as income. A balance that changed while NgcFarm Finances was not
   running (another computer, addon off) is a neutral *Not tracked* adjustment.
 
 ## Characters
@@ -108,7 +108,7 @@ NgcFinancesAPI.AccountGold()                        -- on characters, in transit
 ```
 
 A module describes a change it causes; it never keeps a copy of the history. Nothing breaks when
-NgcFinances is not installed.
+NgcFarm Finances is not installed.
 
 ## Saved data
 
@@ -119,7 +119,7 @@ No per-frame work: events, hooks and cached reports.
 
 ## Installation
 
-Copy the `NgcFinances` folder (from the release zip) into
+Copy the `NgcFarm Finances` folder (from the release zip) into
 `World of Warcraft/_forever_/Interface/AddOns/` and restart the game.
 
 ## Development
@@ -127,4 +127,4 @@ Copy the `NgcFinances` folder (from the release zip) into
 - Tests (mocked client, Python `lupa`): `python tools/test_finances.py` (module) and
   `python tools/test_with_ngcfarm.py` (the page inside NgcFarm's window; needs `../NgcFarm`).
 - Icon: `python tools/make_icon.py <NgcFarm>/curseforge/logo.png`.
-- Release zip: `python tools/build_release.py` → `release/NgcFinances-<version>.zip`.
+- Release zip: `python tools/build_release.py` → `release/NgcFarm_Finances-<version>.zip`.

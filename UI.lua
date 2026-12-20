@@ -9,7 +9,7 @@ local UI = {panels = {}, tabs = {}}
 ns.UI = UI
 local floor = math.floor
 
-local MEDIA = 'Interface\\AddOns\\NgcFinances\\Media\\'
+local MEDIA = 'Interface\\AddOns\\NgcFarm_Finances\\Media\\'
 UI.ICON, UI.LOGO = MEDIA .. 'finances', MEDIA .. 'finances_logo'
 local WHITE = 'Interface\\Buttons\\WHITE8X8'
 UI.WHITE = WHITE
@@ -352,7 +352,8 @@ function UI.Paint(P, force)
         if not ok then C.Say('|cffff7070' .. tostring(err) .. '|r') end
     end
     local me = C.Me()
-    if C.newer then P.status:SetText('|cffff7070Saved by a newer NgcFinances: read only.|r')
+    if C.waiting then P.status:SetText('|cffff7070Old NgcFinances data not moved yet: read only (run the NGC updater).|r')
+    elseif C.newer then P.status:SetText('|cffff7070Saved by a newer NgcFarm Finances: read only.|r')
     elseif not C.Enabled() then P.status:SetText('|cffffb35cTracking is off (Settings).|r')
     else P.status:SetText(me and ('Tracking ' .. C.CharName(me.id)) or '') end
 end
@@ -389,7 +390,7 @@ function UI.Window()
     f:SetScript('OnDragStop', function(self) try(self, 'StopMovingOrSizing') end)
     f.logo = f:CreateTexture(nil, 'ARTWORK'); f.logo:SetSize(28, 28); place(f.logo, 'TOPLEFT', f, 'TOPLEFT', 12, -8)
     try(f.logo, 'SetTexture', UI.LOGO)
-    f.title = label(f, 'NgcFinances', 48, -14, 300, 15); UI.goldText(f.title)
+    f.title = label(f, 'NgcFarm Finances', 48, -14, 300, 15); UI.goldText(f.title)
     f.close = CreateFrame('Button', nil, f)
     f.close:SetSize(22, 22); place(f.close, 'TOPRIGHT', f, 'TOPRIGHT', -8, -9)
     f.close.text = label(f.close, 'x', 7, -3, 14, 15); UI.dim(f.close.text)

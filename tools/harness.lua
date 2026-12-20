@@ -179,10 +179,10 @@ function H.session(c)
     local ns = {}
     for _, name in ipairs(FILES) do
         local chunk = assert(loadstring(H.read(ROOT .. '/' .. name), '@' .. name))
-        chunk('NgcFinances', ns)
+        chunk('NgcFarm_Finances', ns)
     end
     H.ns = ns
-    H.fire('ADDON_LOADED', 'NgcFinances')
+    H.fire('ADDON_LOADED', 'NgcFarm_Finances')
     H.fire('PLAYER_LOGIN')
     H.fire('PLAYER_ENTERING_WORLD', true, false)
     return ns

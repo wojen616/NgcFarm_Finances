@@ -1,5 +1,5 @@
-local _, ns = ...
--- NgcFinances: the finances of the whole WoW account, a module of the NgcFarm ecosystem
+local addonName, ns = ...
+-- NgcFarm Finances (folder NgcFarm_Finances, before 1.3.0 NgcFinances): the finances of the whole WoW account, a module of the NgcFarm ecosystem
 -- (NgcFarm -> Modules -> Finances, its own window, /ngcfin).
 --
 -- Truth: the balance of each character. Every change of GetMoney() becomes a transaction of its own
@@ -12,7 +12,7 @@ local _, ns = ...
 --   * own transfers (gold mailed between your characters) are neither income nor expenses: the money
 --     is "In transit" until the recipient takes it.
 --
--- Saved (account-wide, NgcFinances.toc SavedVariables): NgcFinancesDB = {
+-- Saved (account-wide, NgcFarm_Finances.toc SavedVariables): NgcFinancesDB = {
 --   schema, settings = {enabled, chars, realm, period, retention, goal = {name, amount}},
 --   excluded = {[charId] = true}, selected = {[charId] = true},
 --   chars = {[charId] = {id, name, full, realm, faction, class, balance, updated, since}},
@@ -22,7 +22,7 @@ local _, ns = ...
 --   transfers = {[id] = {id, from, to, toName, fromName, a, sent, sd, subj, state, outTx, inTx, settled}}, nextTransfer,
 --   legacy = {[legacyId] = {...}}, migrations = {...} }
 -- charId = the character's GUID (stable; never the name). Amounts: whole copper.
-local C = {VERSION = '1.2.0', SCHEMA = 1}
+local C = {VERSION = '1.3.0', SCHEMA = 1}
 ns.C = C
 _G.NgcFinances = C
 
@@ -48,7 +48,7 @@ local function trim(s) return type(s) == 'string' and (s:gsub('^%s+', ''):gsub('
 C.num, C.str, C.trim, C.readable = num, str, trim, readable
 function C.Now() return num(GetServerTime and GetServerTime()) or num(time and time()) or 0 end
 function C.Clock() return num(GetTime and GetTime()) or C.Now() end
-local function say(msg) if DEFAULT_CHAT_FRAME then DEFAULT_CHAT_FRAME:AddMessage('|cffd9a06bNgcFinances|r: ' .. msg) end end
+local function say(msg) if DEFAULT_CHAT_FRAME then DEFAULT_CHAT_FRAME:AddMessage('|cffd9a06bNgcFarm Finances|r: ' .. msg) end end
 C.Say = say
 
 -- Listeners (UI): fn(what) with what = 'data', 'settings'.
@@ -233,13 +233,26 @@ local function defaults(db)
     db.nextTx = num(db.nextTx) or (#db.tx + 1)
     db.nextTransfer = num(db.nextTransfer) or 1
 end
+-- 1.3.0 renamed the addon folder NgcFinances -> NgcFarm_Finances, so the game reads its saved
+-- variables from WTF\Account\<account>\SavedVariables\NgcFarm_Finances.lua; the NGC updater copies
+-- the old NgcFinances.lua there. When nothing was copied yet and the old folder is still installed,
+-- nothing is collected or saved (read only, empty), so the old data can still be moved.
+function C.OldAddonInstalled()
+    local get = (C_AddOns and C_AddOns.GetAddOnInfo) or GetAddOnInfo
+    if type(get) ~= 'function' then return false end
+    local ok, name, _, _, _, reason = pcall(get, 'NgcFinances')
+    return ok and name == 'NgcFinances' and reason ~= 'MISSING'
+end
 function C.DB()
-    if type(NgcFinancesDB) ~= 'table' then NgcFinancesDB = {} end
+    if type(NgcFinancesDB) ~= 'table' then
+        if C.waiting == nil then C.waiting = C.OldAddonInstalled() end
+        NgcFinancesDB = {}
+    end
     local db = NgcFinancesDB
     if db ~= C._db then
         defaults(db)
         local schema = num(db.schema) or 0
-        C.newer = schema > C.SCHEMA          -- written by a newer NgcFinances: read it, write nothing
+        C.newer = schema > C.SCHEMA or C.waiting == true -- read it, write nothing
         if schema < C.SCHEMA then db.schema = C.SCHEMA end
         C._db = db
         C.Reindex()
@@ -425,7 +438,7 @@ function C.Snapshot(me, money)
         local a = money - c.balance
         c.balance, c.updated = money, t
         C.Append({c = me.id, t = t, a = a, b = money, k = 'adj', cat = 'other', src = 'balance',
-            desc = 'Not tracked (changed while NgcFinances was not watching)'})
+            desc = 'Not tracked (changed while NgcFarm Finances was not watching)'})
         C.Changed()
     else
         c.updated = t
@@ -617,13 +630,17 @@ for _, e in ipairs({'ADDON_LOADED', 'PLAYER_LOGIN', 'PLAYER_ENTERING_WORLD', 'PL
 end
 events:SetScript('OnEvent', function(_, event, arg1)
     if event == 'ADDON_LOADED' then
-        if arg1 == 'NgcFinances' then C.DB() end
+        if arg1 == addonName then
+            C.DB()
+            if C.waiting then say('|cffff7070the data of the old NgcFinances folder was not moved yet: nothing is recorded. Close WoW and run the NGC updater (or copy SavedVariables\\NgcFinances.lua to NgcFarm_Finances.lua).|r') end
+        end
     elseif event == 'PLAYER_LOGIN' or event == 'PLAYER_ENTERING_WORLD' then
         C.ResetOffset()
         if not C.ready then C.Login() end
     elseif event == 'PLAYER_MONEY' then
         C.OnMoney()
     elseif event == 'PLAYER_LOGOUT' then
+        if C.waiting then NgcFinancesDB = nil; return end   -- keep the old data movable
         local me = C.Me()
         local money = num(GetMoney and GetMoney())
         if me and money and C.Enabled() and me.balance == money then me.updated = C.Now() end

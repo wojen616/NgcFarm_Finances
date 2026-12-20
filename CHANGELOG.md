@@ -1,5 +1,16 @@
 # NgcFinances changelog
 
+## 1.3.0 — Renamed to NgcFarm Finances (2026-12-20)
+- **Addon folder and TOC `NgcFarm_Finances`** (was `NgcFinances`), title *NgcFarm Finances*, like the
+  other NgcFarm modules. `/ngcfin`, `NgcFinancesAPI` and the saved variable `NgcFinancesDB` keep
+  their names, so other modules and old data work unchanged.
+- The game keeps saved variables per addon folder: the data moves from
+  `WTF\Account\<account>\SavedVariables\NgcFinances.lua` to `NgcFarm_Finances.lua`. The NGC updater
+  copies it (WoW closed) and moves the old folder to its backups. Safety: when the new file is empty
+  and the old `NgcFinances` folder is still installed, nothing is recorded or saved (read only, chat
+  note and status line), so the old data can still be moved.
+- MIT license (LICENSE) and a GitHub release built for every commit on main.
+
 ## 1.2.0 — Shorter tooltips (2026-12-10)
 - Grey notes are grey again: `UI.tip` now uses the positional colour of `{text, r, g, b}` (they
   showed white before).

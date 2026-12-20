@@ -131,6 +131,6 @@ function T.Paint(P, v, w, h)
     if ex > 0 then foot = foot .. ('  ·  %d excluded'):format(ex) end
     if #rows > n then foot = foot .. ('  ·  %d–%d of %d (mouse wheel)'):format(t.offset + 1, math.min(#rows, t.offset + n), #rows) end
     t.foot:SetText(foot); try(t.foot, 'SetWidth', w - 20); place(t.foot, 'BOTTOMLEFT', t.card, 'BOTTOMLEFT', 10, 8)
-    t.empty:SetText(#rows == 0 and 'No characters yet: each one appears after its first login with NgcFinances.' or '')
+    t.empty:SetText(#rows == 0 and 'No characters yet: each one appears after its first login with NgcFarm Finances.' or '')
     try(t.empty, 'SetWidth', w - 20)
 end

@@ -1,9 +1,9 @@
-"""Build release/NgcFinances-<version>.zip from the TOC (version and file list) and Media/ (textures) and LICENSE."""
+"""Build release/NgcFarm_Finances-<version>.zip from the TOC (version and file list) and Media/ (textures) and LICENSE."""
 import pathlib
 import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-NAME = 'NgcFinances'
+NAME = 'NgcFarm_Finances'
 
 
 def main():

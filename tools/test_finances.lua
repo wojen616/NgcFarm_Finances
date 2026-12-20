@@ -491,4 +491,32 @@ test('UI: every tab at several sizes, empty and with data', function()
     assert(#said == 0, 'no errors: ' .. table.concat(said, ' | '))
 end)
 
+test('1.3.0 rename: old NgcFinances folder still installed and its data not moved -> read only, nothing saved', function()
+    local said = {}
+    C_AddOns = {GetAddOnInfo = function(name)
+        if name == 'NgcFinances' then return 'NgcFinances', 'NgcFinances', '', true, 'INSECURE' end
+        return nil, nil, nil, false, 'MISSING'
+    end}
+    local ns = H.session(A())
+    C_AddOns = nil
+    local C = ns.C
+    assert(C.waiting == true and C.newer == true and not C.Enabled(), 'waits for the old data')
+    assert(#txs(ns) == 0, 'nothing recorded')
+    H.addMoney(500)
+    assert(#txs(ns) == 0, 'still nothing recorded')
+    H.fire('PLAYER_LOGOUT')
+    assert(NgcFinancesDB == nil, 'nothing written to the new saved variables file')
+end)
+
+test('1.3.0 rename: data moved (or old folder gone) -> works as before', function()
+    NgcFinancesDB = {schema = 1, tx = {}, chars = {}}
+    C_AddOns = {GetAddOnInfo = function(name) return 'NgcFinances', 'NgcFinances', '', true, 'INSECURE' end}
+    local ns = H.session(A())
+    C_AddOns = nil
+    assert(not ns.C.waiting and ns.C.Enabled(), 'saved data present: no waiting')
+    NgcFinancesDB = nil
+    ns = H.session(A())
+    assert(not ns.C.waiting and ns.C.Enabled() and #txs(ns) == 1, 'no old folder: fresh start')
+end)
+
 return H.run()

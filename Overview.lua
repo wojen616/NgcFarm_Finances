@@ -452,7 +452,7 @@ function O.Paint(P, v, w, h)
     UI.hover(o.modeIE, function() return 'Income & expenses', {'Received (green) and spent (red) per hour or day.', {'Own transfers are not counted.', .6, .6, .62}} end)
     local emptyText
     if #r.scope.ids == 0 and r.income == 0 then emptyText = 'No characters in this scope yet.'
-    elseif r.noData then emptyText = 'No data for this period. Collection starts when a character logs in with NgcFinances.' end
+    elseif r.noData then emptyText = 'No data for this period. Collection starts when a character logs in with NgcFarm Finances.' end
     if emptyText then
         o.chart:Hide()
         o.chartEmpty:SetText(emptyText); try(o.chartEmpty, 'SetWidth', lw - 24)

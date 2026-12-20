@@ -39,7 +39,7 @@ test('NgcFinances: page in the NgcFarm window', function()
         fns[#fns + 1] = assert(loadchunk(text, '@' .. name))
     end
     local fns_ns = {}
-    for _, fn in ipairs(fns) do fn('NgcFinances', fns_ns) end
+    for _, fn in ipairs(fns) do fn('NgcFarm_Finances', fns_ns) end
     local C = fns_ns.C
     local errors = {}
     C.Say = function(m) errors[#errors + 1] = m end
@@ -49,7 +49,7 @@ test('NgcFinances: page in the NgcFarm window', function()
     local panel = ns.UI.panel
     local button
     for _, b in ipairs(panel.moduleButtons) do if b.moduleID == 'finances' then button = b end end
-    assert(button and button:GetText():find('Finances', 1, true) and button:GetText():find('NgcFinances\\Media\\finances', 1, true), 'Modules -> Finances with its icon')
+    assert(button and button:GetText():find('Finances', 1, true) and button:GetText():find('NgcFarm_Finances\\Media\\finances', 1, true), 'Modules -> Finances with its icon')
     button.scripts.OnClick(button)
     local page = panel.modulePages.finances
     assert(panel.tab == 'module:finances' and page and not page.error, page and page.error and page.error:GetText())
@@ -62,7 +62,7 @@ test('NgcFinances: page in the NgcFarm window', function()
         assert(sc.label == 'Finances' and sc.action == 'Open account finances' and sc.state == 'ready', 'shortcut')
         assert(ns.Modules.OpenShortcut('finances') == true and UI.frame and UI.frame:IsShown(), 'opens the finances window')
     end
-    local toc = assert(io.open(NGCF_ROOT .. '/NgcFinances.toc', 'rb')):read('*a')
+    local toc = assert(io.open(NGCF_ROOT .. '/NgcFarm_Finances.toc', 'rb')):read('*a')
     assert(toc:find('## X-NgcFarm-Module: finances', 1, true) and toc:find('## X-NgcFarm-Action: Open account finances', 1, true), 'TOC fields')
     assert(#errors == 0, table.concat(errors, ' | '))
 end)

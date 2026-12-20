@@ -111,7 +111,7 @@ function S.Paint(P, v, w, h)
     end
     place(s.hTrack, 'TOPLEFT', c, 'TOPLEFT', X, y); y = y - 22
     s.enabled:SetChecked(set.enabled ~= false)
-    row(s.enabledName, {s.enabled}, s.enabledNote, C.newer and '|cffff7070Saved by a newer NgcFinances: read only.|r' or 'Account-wide, every character.')
+    row(s.enabledName, {s.enabled}, s.enabledNote, C.waiting and '|cffff7070Old NgcFinances data not moved yet: read only.|r' or C.newer and '|cffff7070Saved by a newer NgcFarm Finances: read only.|r' or 'Account-wide, every character.')
     y = y - 6
     place(s.hDefaults, 'TOPLEFT', c, 'TOPLEFT', X, y); y = y - 22
     s.dChars[1]:SetActive(set.chars == 'all'); s.dChars[2]:SetActive(set.chars == 'current')
@@ -180,7 +180,7 @@ function S.Paint(P, v, w, h)
     for _, tr in pairs(db.transfers) do if tr.state == 'transit' then transit = transit + 1 end end
     local chars = 0
     for _ in pairs(db.chars) do chars = chars + 1 end
-    s.info:SetText(('Data: schema %d · %d characters · %d entries · %d transfers in transit · NgcFinances %s'):format(db.schema or 0, chars, n, transit, C.VERSION))
+    s.info:SetText(('Data: schema %d · %d characters · %d entries · %d transfers in transit · NgcFarm Finances %s'):format(db.schema or 0, chars, n, transit, C.VERSION))
     place(s.info, 'BOTTOMLEFT', c, 'BOTTOMLEFT', NX, 10); try(s.info, 'SetWidth', w - 32)
 end
 
