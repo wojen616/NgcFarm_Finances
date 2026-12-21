@@ -105,7 +105,7 @@ function H.Build(P, v)
     s.markBtn = act('Mark as own transfer', 150, function() H.Mark(P) end, 'Gold moved between your own characters: it stops counting as income or an expense. Balances do not change.')
     s.unmarkBtn = act('Undo mark', 90, function() local tx = P.hist.selected and C.Tx(P.hist.selected); if tx then A.Unmark(tx) end end)
     s.receivedBtn = act('Mark received', 110, function() H.Resolve(P, 'received') end, 'The recipient got this gold but it was not seen (taken while not tracked): no longer in transit.')
-    s.notMineBtn = act('Not my character', 130, function() H.Resolve(P, 'notmine') end, 'The recipient is not yours: this becomes an ordinary Mail expense.')
+    s.notMineBtn = act('Not my character', 130, function() H.Resolve(P, 'notmine') end, 'The recipient is not yours: this becomes a normal Mail expense.')
     s.links = {}
     for i = 1, 3 do s.links[i] = act('', 220, function(self) H.Link(P, self.trId) end) end
 end

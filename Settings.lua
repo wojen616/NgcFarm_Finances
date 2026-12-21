@@ -34,7 +34,7 @@ function S.Build(P, v)
         UI.chip(c, '30 days', 64, function() C.SetSetting('period', '30d') end)}
     s.defaultsNote = note(c)
     s.apply = UI.chip(c, 'Use now', 76, function() R.ResetFilter(); R.Invalidate(); UI.Touch(P) end)
-    UI.hover(s.apply, function() return 'Use now', {'Set the filters of this window to the defaults.'} end)
+    UI.hover(s.apply, function() return 'Use now', {'Sets this window\'s filters to these defaults.'} end)
 
     s.hData = heading(c, 'HISTORY')
     s.keepName = name(c, 'Keep details')
@@ -120,7 +120,7 @@ function S.Paint(P, v, w, h)
     row(s.dRealmName, s.dRealm)
     for i, p in ipairs({'today', '7d', '30d'}) do s.dPeriod[i]:SetActive(set.period == p) end
     local controls = {s.dPeriod[1], s.dPeriod[2], s.dPeriod[3], s.apply}
-    row(s.dPeriodName, controls, s.defaultsNote, 'Used when the game starts; "Use now" applies them here.')
+    row(s.dPeriodName, controls, s.defaultsNote, 'Used at login. "Use now" applies them here now.')
     y = y - 6
     place(s.hData, 'TOPLEFT', c, 'TOPLEFT', X, y); y = y - 22
     for _, b in ipairs(s.keep) do b:SetActive(set.retention == b.value) end

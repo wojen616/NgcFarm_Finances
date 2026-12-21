@@ -1,5 +1,9 @@
 # NgcFinances changelog
 
+## 1.3.1 — Clearer texts (2026-12-21)
+- Settings: shorter *Use now* tooltip and defaults note; TOC note in plain words ("transfers between
+  your characters"). No behaviour changes.
+
 ## 1.3.0 — Renamed to NgcFarm Finances (2026-12-20)
 - **Addon folder and TOC `NgcFarm_Finances`** (was `NgcFinances`), title *NgcFarm Finances*, like the
   other NgcFarm modules. `/ngcfin`, `NgcFinancesAPI` and the saved variable `NgcFinancesDB` keep
